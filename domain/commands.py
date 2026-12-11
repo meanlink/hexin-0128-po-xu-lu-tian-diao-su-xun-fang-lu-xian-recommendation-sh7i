@@ -1,5 +1,6 @@
 """Operating permissions and route names for the service."""
 from domain import sculptures, trail_segments, garden_windows, access_profiles, route_cards
+from domain import viewing_slots
 
 ALL = ('admin', 'operator', 'viewer')
 TEAM = ('admin', 'operator')
@@ -41,7 +42,30 @@ OPERATIONS = {
     'revisions-visit-card': (route_cards.revisions, TEAM),
     'get-visit-card': (route_cards.current, ALL),
     'recommend-sculpture-route': (route_cards.evaluate, ALL),
+    # 河光铸片近看场：值班登记、停靠查询、约场定场/候补、交班空岗失效。
+    'register-slot-class': (viewing_slots.register_class, TEAM),
+    'get-slot-class': (viewing_slots.get_class, ALL),
+    'browse-slot-class': (viewing_slots.browse_classes, ALL),
+    'book-viewing-slot': (viewing_slots.book_viewing, TEAM),
+    'query-viewing-booking': (viewing_slots.query_booking, ALL),
+    'verify-viewing-confirmation': (viewing_slots.verify_confirmation, ALL),
+    'earliest-viewing-slot': (viewing_slots.query_earliest, ALL),
+    'register-roster-day': (viewing_slots.register_roster_day, TEAM),
+    'record-handover-gap': (viewing_slots.record_handover, TEAM),
 }
 
 # Mutable evidence, revocations and revisions must be checked on every request.
 NO_REPLAY = frozenset(OPERATIONS)
+
+# 只读命令：走复用的只读连接（BEGIN DEFERRED），不持写锁，满足毫秒级查询 SLA。
+READ_PREFIXES = ('get-', 'browse-', 'revisions-', 'query-', 'verify-', 'earliest-')
+READ_COMMANDS = frozenset(
+    name for name in OPERATIONS
+    if name.startswith(READ_PREFIXES)
+    # 名为查询但会改变状态的命令不得放入只读集合。
+    and not name.startswith(('register-', 'revise-', 'withdraw-', 'record-', 'book-'))
+)
+
+
+def is_read_only(command):
+    return command in READ_COMMANDS

@@ -16,6 +16,7 @@ def parser():
     root.add_argument("--database", help="Override the SQLite file for this invocation")
     commands = root.add_subparsers(dest="action", required=True)
     commands.add_parser("seed", help="Install demo records without resetting existing state")
+    commands.add_parser("seed-slots", help="Install the 365-day viewing-slot roster and handover classes")
     commands.add_parser("demo", help="Replay the business example in a temporary database")
     commands.add_parser("api", help="Serve the authenticated HTTP API")
     commands.add_parser("gateway", help="Forward HTTP traffic to the API container")
@@ -39,6 +40,13 @@ def seed(path):
     return {"status": "seeded", "result": result}
 
 
+def seed_slots(path):
+    module = import_module("domain.seed")
+    with storage.transaction(path) as conn:
+        result = module.seed_slots(conn)
+    return {"status": "slots_seeded", "result": result}
+
+
 def demo():
     module = import_module("domain.seed")
     with TemporaryDirectory(prefix="service-replay-") as directory:
@@ -58,6 +66,8 @@ def main(argv=None):
             outcome = {"commands": dispatch.list_for(args.role)}
         elif args.action == "seed":
             outcome = seed(args.database)
+        elif args.action == "seed-slots":
+            outcome = seed_slots(args.database)
         elif args.action == "demo":
             outcome = demo()
         elif args.action == "health":
