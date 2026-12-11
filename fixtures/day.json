@@ -1,0 +1,173 @@
+{
+  "catalog": {
+    "sculptures": [
+      {
+        "code": "ARUN",
+        "title": "河光铸片",
+        "medium": "steel",
+        "allows_wheelchairs": 1,
+        "dwell": 8,
+        "plaza": "U-NORTH",
+        "night_lit": 1
+      },
+      {
+        "code": "GATE",
+        "title": "入口艺术地标",
+        "medium": "stone",
+        "allows_wheelchairs": 1,
+        "dwell": 0,
+        "plaza": "ENTRY",
+        "night_lit": 1
+      },
+      {
+        "code": "APINE",
+        "title": "古松抱铁",
+        "medium": "wood",
+        "allows_wheelchairs": 1,
+        "dwell": 6,
+        "plaza": "PINE-CORNER",
+        "night_lit": 0
+      }
+    ],
+    "trail_segments": [
+      {
+        "code": "E-ARUN",
+        "source": "GATE",
+        "destination": "ARUN",
+        "meters": 65,
+        "grade": 4,
+        "surface": "paved",
+        "clear_width": 130,
+        "direction": "one-way"
+      },
+      {
+        "code": "E-STAIRS",
+        "source": "GATE",
+        "destination": "APINE",
+        "meters": 33,
+        "grade": 2,
+        "surface": "stairs",
+        "clear_width": 100,
+        "direction": "both"
+      },
+      {
+        "code": "E-PINE",
+        "source": "ARUN",
+        "destination": "APINE",
+        "meters": 95,
+        "grade": 3,
+        "surface": "paved",
+        "clear_width": 125,
+        "direction": "both"
+      }
+    ],
+    "garden_windows": [
+      {
+        "code": "W-ARUN",
+        "stop": "ARUN",
+        "opens": 600,
+        "ends": 650,
+        "day_code": "DEC9",
+        "reason": "早场作品课堂",
+        "staffed": 1
+      },
+      {
+        "code": "W-PINE",
+        "stop": "APINE",
+        "opens": 607,
+        "ends": 650,
+        "day_code": "DEC9",
+        "reason": "新木件隔离活动",
+        "staffed": 1
+      }
+    ],
+    "access_profiles": [
+      {
+        "code": "PROFILE-A",
+        "chair": 1,
+        "max_grade": 5,
+        "minimum_width": 95,
+        "meters_per_minute": 45,
+        "max_wait": 14,
+        "favorite": "steel"
+      }
+    ],
+    "route_cards": [
+      {
+        "code": "VISIT-A",
+        "origin": "GATE",
+        "target": "APINE",
+        "profile": "PROFILE-A",
+        "day_code": "DEC9",
+        "starts": 598,
+        "finish_by": 650,
+        "approach": "north-entrance"
+      }
+    ]
+  },
+  "steps": [
+    [
+      "按预约户查看是否可走主坡道",
+      "preview-profile-edge",
+      "viewer",
+      {
+        "profile": "PROFILE-A",
+        "edge": "E-ARUN"
+      },
+      {
+        "status": "traversable"
+      }
+    ],
+    [
+      "核对雕像驻足覆盖计划",
+      "next-open-stop",
+      "viewer",
+      {
+        "stop": "ARUN",
+        "arrive": 597,
+        "dwell": 8,
+        "day": "DEC9"
+      },
+      {
+        "arrive": 600
+      }
+    ],
+    [
+      "访客查询完整路径",
+      "recommend-sculpture-route",
+      "viewer",
+      {
+        "code": "VISIT-A"
+      },
+      {
+        "stops": [
+          "ARUN",
+          "APINE"
+        ]
+      }
+    ],
+    [
+      "园艺组临时封闭唯一坡道",
+      "withdraw-trail-segment",
+      "admin",
+      {
+        "code": "E-ARUN",
+        "if_revision": 1
+      },
+      {
+        "withdrawn": 1
+      }
+    ],
+    [
+      "新请求提示现场引导",
+      "recommend-sculpture-route",
+      "viewer",
+      {
+        "code": "VISIT-A"
+      },
+      {
+        "status": "staff_navigation"
+      }
+    ]
+  ]
+}
